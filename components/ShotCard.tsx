@@ -13,12 +13,16 @@ type Props = {
 export function ShotCard({ shot, bean, showBean = true }: Props) {
   const dimmed = shot.dialIn ? "opacity-70" : "";
   const awaitingRating = shot.draft && !shot.rating;
-  const badgeCount = (shot.draft ? 1 : 0) + (shot.dialIn ? 1 : 0);
+  // Een concept krijgt een eigen balk bovenaan de kaart; het losse label
+  // rechtsboven is er alleen nog voor een afgeronde dial-in shot.
+  const badgeCount = !shot.draft && shot.dialIn ? 1 : 0;
   const taste = tasteOf(shot);
   return (
     <article
-      className={`group relative cursor-pointer rounded-xl2 border bg-card p-5 shadow-soft transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lift hover:border-barista-100 ${
-        shot.draft ? "border-gold-300/70" : "border-line"
+      className={`group relative cursor-pointer rounded-xl2 bg-card p-5 shadow-soft transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lift ${
+        shot.draft
+          ? "border border-2 border-dashed border-gold-400"
+          : "border border-line hover:border-barista-100"
       }`}
     >
       {/* Stretched link overlay: covers the entire card so clicks anywhere
@@ -32,32 +36,34 @@ export function ShotCard({ shot, bean, showBean = true }: Props) {
         <span className="sr-only">Openen</span>
       </Link>
 
+      {/* Concept: een opvallende balk over de volle breedte, zodat je in
+          een lijst meteen ziet welke shot nog niet af is en wat er mist. */}
+      {shot.draft && (
+        <div className="-mx-5 -mt-5 mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-t-[1.1rem] border-b border-gold-300 bg-gold-300/30 px-5 py-2.5">
+          <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-gold-500">
+            <span className="h-2 w-2 rounded-full bg-gold-400" aria-hidden />
+            Concept{shot.dialIn ? " · dial-in" : ""}
+          </span>
+          <span className="text-xs font-medium text-ink-700">
+            {awaitingRating
+              ? "Nog geen rating · tik om in te vullen"
+              : "Nog niet afgerond · tik om op te slaan"}
+          </span>
+        </div>
+      )}
+
       {badgeCount > 0 && (
         <span className="absolute right-4 top-4 flex items-center gap-3 text-[10px] font-medium uppercase tracking-[0.2em]">
-          {shot.draft && (
-            <span className="inline-flex items-center gap-1.5 text-gold-500">
-              <span
-                className="h-1.5 w-1.5 rounded-full bg-gold-400"
-                aria-hidden
-              />
-              Concept
-            </span>
-          )}
-          {shot.dialIn && (
-            <span className="inline-flex items-center gap-1.5 text-ink-300">
-              <span
-                className="h-1.5 w-1.5 rounded-full bg-ink-300"
-                aria-hidden
-              />
-              Dial-in
-            </span>
-          )}
+          <span className="inline-flex items-center gap-1.5 text-ink-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-ink-300" aria-hidden />
+            Dial-in
+          </span>
         </span>
       )}
 
       <header
         className={`flex items-start justify-between gap-3 ${
-          badgeCount > 1 ? "pr-44" : badgeCount === 1 ? "pr-24" : ""
+          badgeCount === 1 ? "pr-24" : ""
         }`}
       >
         <div className="min-w-0">
